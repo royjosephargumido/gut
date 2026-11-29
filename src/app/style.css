@@ -1,0 +1,99 @@
+window.gut-dropdown {
+  border-radius: 0;
+}
+
+window.gut-dropdown.background {
+  background-color: transparent;
+}
+
+/* Adw.TabBar has no API to drop a tab's close button, which would close
+  every terminal in the tab. Scaled to nothing, the button can be neither
+  seen nor clicked. */
+tabbar tab button.tab-close-button {
+  opacity: 0;
+  transform: scale(0);
+}
+
+/* Opaque, because the window background is transparent and a translucent
+   bar would show the desktop through unfocused terminals. */
+.gut-terminal-bar {
+  min-height: 24px;
+  padding-left: 6px;
+  background-color: @headerbar_bg_color;
+}
+
+.gut-terminal-bar > button {
+  min-height: 20px;
+  min-width: 20px;
+  padding: 0;
+}
+
+/* Adwaita's entry is taller than the bar, so renaming would push the
+   terminal down while the entry is shown. */
+.gut-terminal-bar > entry {
+  min-height: 20px;
+  margin: 2px 0;
+}
+
+.gut-column.gut-column-focused .gut-terminal-bar {
+  background-color: @accent_bg_color;
+  color: @accent_fg_color;
+}
+
+/* Adwaita draws the selection and the entry's focus outline from the accent
+   color, which vanishes on the accent-colored bar. */
+.gut-column-focused .gut-terminal-bar > entry > text > selection {
+  background-color: alpha(@accent_fg_color, 0.3);
+}
+
+.gut-column-focused .gut-terminal-bar > entry:focus-within {
+  outline-color: alpha(@accent_fg_color, 0.5);
+}
+
+.gut-column:drop(active) {
+  outline: 2px solid @accent_bg_color;
+  outline-offset: -2px;
+}
+
+/* Fades the bar's contents only, so the bar itself stays opaque. */
+.gut-terminal-dragging .gut-terminal-bar > * {
+  opacity: 0.6;
+}
+
+.gut-drag-icon {
+  padding: 4px 8px;
+  border-radius: 6px;
+  background-color: @accent_bg_color;
+  color: @accent_fg_color;
+}
+
+.gut-add-row image {
+  -gtk-icon-transform: rotate(90deg);
+}
+
+/* Opaque, because the window background is transparent and translucent
+   handles would show the desktop through the gaps. */
+.gut-column-handle,
+.gut-row-handle,
+.gut-resize-strip {
+  background-color: @headerbar_bg_color;
+}
+
+.gut-column-handle:hover {
+  background-color: @accent_bg_color;
+}
+
+.gut-row-handle:hover {
+  background-color: @accent_bg_color;
+}
+
+/* 6 px thick along whichever axis the strip lies on. Its outer box stretches
+   the strip across its cross axis, so the other minimum adds no size. */
+.gut-resize-strip {
+  min-width: 6px;
+  min-height: 6px;
+}
+
+.gut-resize-strip:hover {
+  background-color: @accent_bg_color;
+}

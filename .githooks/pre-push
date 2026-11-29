@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Runs the fast checks before every push: unit tests, the syntax and schema
+# check, and lint. The smoke suite takes minutes, so run it yourself before
+# a PR with `bun run prepush`. Skip this hook once with `git push --no-verify`.
+# `bun install` turns the hook on through the `prepare` script.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+echo "gut: pre-push: unit tests, check, lint"
+bun run --silent test >/dev/null || { echo "gut: pre-push: unit tests failed; run 'bun run test'" >&2; exit 1; }
+bun run --silent check
+bun run --silent lint

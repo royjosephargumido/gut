@@ -1,0 +1,138 @@
+# Releases automatically on every push to main that holds a user-facing change.
+# tools/release.mjs plans the release from the commits since the latest tag:
+# feat, fix, perf, update, a revert, or a breaking change releases, and docs,
+# chore, ci, test, refactor, or build alone does not. A breaking change bumps
+# the major, a feat the minor, anything else the patch; the first is 1.0.0.
+# The job then sets the version, writes the CHANGELOG.md section unless one
+# exists, runs the checks, builds the zip, commits the version through the
+# GraphQL API so the commit shows as Verified, tags it, and publishes the
+# release with the zip attached and the CHANGELOG.md section as its notes.
+
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # The release commit itself never releases again.
+    if: "!startsWith(github.event.head_commit.message, 'chore: release v')"
+    permissions:
+      contents: write # Commits the version, pushes the tag, and creates the release.
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Full history and tags, so the plan and the notes can read the commits since the latest tag.
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Plan the release
+        id: plan
+        run: node tools/release.mjs plan >> "$GITHUB_OUTPUT"
+
+      - name: Setup Bun
+        if: steps.plan.outputs.release == 'true'
+        # No cache: this job can publish, so it never restores a cache another run can write.
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: package.json
+          no-cache: true
+
+      - name: Install schema and zip tools
+        if: steps.plan.outputs.release == 'true'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libglib2.0-bin zip unzip
+
+      - name: Install dependencies
+        if: steps.plan.outputs.release == 'true'
+        run: bun install --frozen-lockfile
+
+      - name: Set the version and write the changelog
+        if: steps.plan.outputs.release == 'true'
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: node tools/release.mjs apply "$VERSION"
+
+      - name: Unit tests
+        if: steps.plan.outputs.release == 'true'
+        run: bun run test
+
+      - name: Syntax and schema check
+        if: steps.plan.outputs.release == 'true'
+        run: bun run check
+
+      - name: Lint
+        if: steps.plan.outputs.release == 'true'
+        run: bun run lint
+
+      - name: Build the zip
+        if: steps.plan.outputs.release == 'true'
+        run: tools/pack.sh
+
+      - name: Write the release notes
+        if: steps.plan.outputs.release == 'true'
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: node tools/changelog.mjs notes "$VERSION" > "$RUNNER_TEMP/release-notes.md"
+
+      # A commit made through the GraphQL API is signed by GitHub and shows as Verified.
+      # expectedHeadOid refuses the commit when main has moved past the pushed commit.
+      # When the version files and changelog were already in place, the pushed commit is tagged as it is.
+      - name: Commit the version and tag it
+        if: steps.plan.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: |
+          OID="$GITHUB_SHA"
+          if ! git diff --quiet -- metadata.json package.json CHANGELOG.md; then
+            jq -n \
+              --arg repo "$GITHUB_REPOSITORY" \
+              --arg head "$GITHUB_SHA" \
+              --arg headline "chore: release v$VERSION." \
+              --arg metadata "$(base64 -w0 metadata.json)" \
+              --arg package "$(base64 -w0 package.json)" \
+              --arg changelog "$(base64 -w0 CHANGELOG.md)" \
+              '{
+                query: "mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }",
+                variables: { input: {
+                  branch: { repositoryNameWithOwner: $repo, branchName: "main" },
+                  expectedHeadOid: $head,
+                  message: { headline: $headline },
+                  fileChanges: { additions: [
+                    { path: "metadata.json", contents: $metadata },
+                    { path: "package.json", contents: $package },
+                    { path: "CHANGELOG.md", contents: $changelog }
+                  ] }
+                } }
+              }' > "$RUNNER_TEMP/release-commit.json"
+            OID=$(gh api graphql --input "$RUNNER_TEMP/release-commit.json" --jq '.data.createCommitOnBranch.commit.oid')
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/v$VERSION" -f sha="$OID" > /dev/null
+
+      - name: Create the release
+        if: steps.plan.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: |
+          gh release create "v$VERSION" "dist/gut-${VERSION}.shell-extension.zip" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "v${VERSION}" \
+            --notes-file "$RUNNER_TEMP/release-notes.md" \
+            --latest \
+            --verify-tag

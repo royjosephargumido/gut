@@ -1,0 +1,54 @@
+name: Bug report
+description: Something in gut does not work as described in the README.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: For a security problem, do not open an issue. Follow SECURITY.md instead.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Press F11.
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: gut-version
+    attributes:
+      label: gut version
+      description: Shown in the About window, from the top bar icon's right-click menu.
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Ubuntu and GNOME Shell versions
+      description: Run `gnome-shell --version` and `lsb_release -d`.
+      placeholder: Ubuntu 26.04, GNOME Shell 50.1
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How you installed gut
+      options:
+        - Release zip
+        - From source with tools/install.sh
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Run `journalctl --user -b -o cat | grep 'gut:'` and paste the lines from around the problem.
+      render: text

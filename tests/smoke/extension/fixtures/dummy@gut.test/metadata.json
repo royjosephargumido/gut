@@ -1,0 +1,6 @@
+{
+  "uuid": "dummy@gut.test",
+  "name": "gut test dummy",
+  "description": "Does nothing; disabling it makes GNOME Shell temporarily disable the extensions enabled after it.",
+  "shell-version": ["50"]
+}

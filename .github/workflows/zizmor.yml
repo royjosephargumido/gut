@@ -1,0 +1,42 @@
+name: zizmor
+
+# Audits the workflows and dependabot.yml for GitHub Actions security problems,
+# such as template injection, unpinned references, and persisted credentials.
+# .github/zizmor.yml holds the audit configuration. zizmor exits non-zero on
+# any finding, so it gates the merge. The pinned CLI image runs directly,
+# because the official zizmor-action does not fail on findings without
+# GitHub Advanced Security.
+on:
+  pull_request:
+    paths:
+      - ".github/**"
+
+concurrency:
+  group: zizmor-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  zizmor:
+    name: zizmor audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Pinned by tag and digest. Dependabot does not update an image named in a
+      # `run` step, so bump both by hand. The token enables the online audits
+      # that look up known-vulnerable and impostor action commits.
+      - name: Audit GitHub Actions configuration
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          docker run --rm -e GH_TOKEN -v "${GITHUB_WORKSPACE}:/repo:ro" -w /repo
+          ghcr.io/zizmorcore/zizmor:1.30.1@sha256:a2eb396d886c053073405c7a980f2139ba2248ec172243cfa3841e57196e8101
+          --format github .

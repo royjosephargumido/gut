@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.gut" path="/org/gnome/shell/extensions/gut/">
+    <key name="toggle-shortcut" type="as">
+      <default>['F11']</default>
+      <summary>Shortcut that shows or hides the drop-down</summary>
+    </key>
+    <key name="hide-on-focus-loss" type="b">
+      <default>true</default>
+      <summary>Hide when another window takes focus</summary>
+    </key>
+    <key name="monitor" type="s">
+      <choices>
+        <choice value="pointer"/>
+        <choice value="primary"/>
+      </choices>
+      <default>'pointer'</default>
+      <summary>Monitor to show the drop-down on</summary>
+    </key>
+    <key name="window-position" type="s">
+      <choices>
+        <choice value="top"/>
+        <choice value="bottom"/>
+        <choice value="left"/>
+        <choice value="right"/>
+      </choices>
+      <default>'top'</default>
+      <summary>Screen edge the drop-down attaches to and slides in from</summary>
+    </key>
+    <key name="animation-duration-ms" type="i">
+      <range min="0" max="500"/>
+      <default>150</default>
+      <summary>Slide animation duration in milliseconds</summary>
+    </key>
+    <key name="width-percent" type="i">
+      <range min="20" max="100"/>
+      <default>100</default>
+      <summary>Width as a percentage of the monitor work area</summary>
+    </key>
+    <key name="height-percent" type="i">
+      <range min="15" max="100"/>
+      <default>45</default>
+      <summary>Height as a percentage of the monitor work area</summary>
+    </key>
+    <key name="use-system-font" type="b">
+      <default>true</default>
+      <summary>Use the system monospace font</summary>
+    </key>
+    <key name="custom-font" type="s">
+      <default>'Monospace 11'</default>
+      <summary>Pango font description used when the system font is off</summary>
+    </key>
+    <key name="color-scheme" type="s">
+      <choices>
+        <choice value="system"/>
+        <choice value="gnome-light"/>
+        <choice value="gnome-dark"/>
+        <choice value="solarized-light"/>
+        <choice value="solarized-dark"/>
+      </choices>
+      <default>'system'</default>
+      <summary>Terminal color scheme</summary>
+    </key>
+    <key name="background-opacity" type="i">
+      <range min="50" max="100"/>
+      <default>100</default>
+      <summary>Terminal background opacity in percent</summary>
+    </key>
+    <key name="shell-command" type="s">
+      <default>''</default>
+      <summary>Command to run in new columns; empty means the login shell</summary>
+    </key>
+    <key name="saved-commands" type="a(ss)">
+      <default>[]</default>
+      <summary>Saved commands every terminal's script box can pick from, as (name, command) pairs</summary>
+    </key>
+    <key name="scrollback-lines" type="i">
+      <range min="0" max="1000000"/>
+      <default>10000</default>
+      <summary>Scrollback lines per terminal</summary>
+    </key>
+    <key name="drop-behavior" type="s">
+      <choices>
+        <choice value="swap"/>
+        <choice value="push"/>
+      </choices>
+      <default>'swap'</default>
+      <summary>What dropping a terminal on another terminal does</summary>
+    </key>
+
+    <key name="shortcut-new-column" type="as"><default>['&lt;Alt&gt;d']</default><summary>New column</summary></key>
+    <key name="shortcut-new-row" type="as"><default>['&lt;Alt&gt;&lt;Shift&gt;d']</default><summary>New row</summary></key>
+    <key name="shortcut-close-column" type="as"><default>['&lt;Alt&gt;w']</default><summary>Close column</summary></key>
+    <key name="shortcut-focus-left" type="as"><default>['&lt;Alt&gt;h']</default><summary>Focus column left</summary></key>
+    <key name="shortcut-focus-right" type="as"><default>['&lt;Alt&gt;l']</default><summary>Focus column right</summary></key>
+    <key name="shortcut-focus-up" type="as"><default>['&lt;Alt&gt;k']</default><summary>Focus terminal above</summary></key>
+    <key name="shortcut-focus-down" type="as"><default>['&lt;Alt&gt;j']</default><summary>Focus terminal below</summary></key>
+    <key name="shortcut-move-column-left" type="as"><default>['&lt;Alt&gt;&lt;Shift&gt;h']</default><summary>Move column left</summary></key>
+    <key name="shortcut-move-column-right" type="as"><default>['&lt;Alt&gt;&lt;Shift&gt;l']</default><summary>Move column right</summary></key>
+    <key name="shortcut-equalize-columns" type="as"><default>['&lt;Alt&gt;equal']</default><summary>Equalize sizes</summary></key>
+    <key name="shortcut-new-tab" type="as"><default>['&lt;Alt&gt;t']</default><summary>New tab</summary></key>
+    <key name="shortcut-close-tab" type="as"><default>['&lt;Alt&gt;&lt;Shift&gt;w']</default><summary>Close tab</summary></key>
+    <key name="shortcut-next-tab" type="as"><default>['&lt;Alt&gt;n']</default><summary>Next tab</summary></key>
+    <key name="shortcut-prev-tab" type="as"><default>['&lt;Alt&gt;p']</default><summary>Previous tab</summary></key>
+    <key name="shortcut-goto-tab-1" type="as"><default>['&lt;Alt&gt;1']</default><summary>Go to tab 1</summary></key>
+    <key name="shortcut-goto-tab-2" type="as"><default>['&lt;Alt&gt;2']</default><summary>Go to tab 2</summary></key>
+    <key name="shortcut-goto-tab-3" type="as"><default>['&lt;Alt&gt;3']</default><summary>Go to tab 3</summary></key>
+    <key name="shortcut-goto-tab-4" type="as"><default>['&lt;Alt&gt;4']</default><summary>Go to tab 4</summary></key>
+    <key name="shortcut-goto-tab-5" type="as"><default>['&lt;Alt&gt;5']</default><summary>Go to tab 5</summary></key>
+    <key name="shortcut-goto-tab-6" type="as"><default>['&lt;Alt&gt;6']</default><summary>Go to tab 6</summary></key>
+    <key name="shortcut-goto-tab-7" type="as"><default>['&lt;Alt&gt;7']</default><summary>Go to tab 7</summary></key>
+    <key name="shortcut-goto-tab-8" type="as"><default>['&lt;Alt&gt;8']</default><summary>Go to tab 8</summary></key>
+    <key name="shortcut-goto-tab-9" type="as"><default>['&lt;Alt&gt;9']</default><summary>Go to tab 9</summary></key>
+    <key name="shortcut-copy" type="as"><default>['&lt;Ctrl&gt;&lt;Shift&gt;c']</default><summary>Copy</summary></key>
+    <key name="shortcut-paste" type="as"><default>['&lt;Ctrl&gt;&lt;Shift&gt;v']</default><summary>Paste</summary></key>
+    <key name="shortcut-preferences" type="as"><default>['&lt;Alt&gt;comma']</default><summary>Preferences</summary></key>
+  </schema>
+</schemalist>

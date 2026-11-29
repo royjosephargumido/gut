@@ -1,0 +1,53 @@
+version: 2
+
+# Updates target `main`, the branch every change reaches by pull request.
+# Version updates wait seven days after a release, so a compromised publish is
+# usually pulled before it reaches a pull request; security updates skip the
+# cooldown. Each ecosystem folds its minor and patch updates into one pull
+# request.
+updates:
+  - package-ecosystem: bun
+    directory: /
+    target-branch: main
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+      - bun
+    commit-message:
+      prefix: chore
+      prefix-development: chore
+      include: scope
+    groups:
+      minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+
+  # Keeps the commit SHAs the workflows pin, and their version comments, current.
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: main
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+      - github_actions
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch

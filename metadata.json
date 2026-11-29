@@ -1,0 +1,10 @@
+{
+  "uuid": "gut@royjosephargumido.github.io",
+  "name": "gut",
+  "description": "Gnome Ubuntu Terminal: a drop-down terminal with tabs, rows and columns, clickable links, and one-click commands.",
+  "url": "https://github.com/royjosephargumido/gut",
+  "shell-version": ["50"],
+  "settings-schema": "org.gnome.shell.extensions.gut",
+  "session-modes": ["user", "unlock-dialog"],
+  "version-name": "1.0.0"
+}

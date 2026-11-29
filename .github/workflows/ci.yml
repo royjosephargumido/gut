@@ -1,0 +1,78 @@
+# Checks every pull request and every push to main: unit tests, the syntax
+# and schema check, lint, and a test build of the release zip. The smoke
+# suite needs a nested GNOME Shell, so it runs locally with `bun run prepush`.
+# On a pull request it also checks the title, which becomes the commit on main
+# when the pull request is squash-merged, and so decides the release.
+
+name: CI
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  title:
+    name: Pull request title
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      # The same rule tools/changelog.mjs uses to group commits in the release notes.
+      - name: Check the title is a Conventional Commit
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          rule='^(feat|fix|update|chore|docs|refactor|test|perf|ci|build|revert)(\([a-z0-9._/-]+\))?!?: .+$'
+          if [[ ! "$TITLE" =~ $rule ]]; then
+            echo "::error::The title \"$TITLE\" is not '<type>: <summary>'. Use feat, fix, update, chore, docs, refactor, test, perf, ci, build, or revert. The squash merge turns the title into the commit on main, which decides the release."
+            exit 1
+          fi
+
+  checks:
+    name: Tests, check, lint, pack
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: package.json
+
+      - name: Install schema and zip tools
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libglib2.0-bin zip unzip
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Unit tests
+        run: bun run test
+
+      - name: Syntax and schema check
+        run: bun run check
+
+      - name: Lint
+        run: bun run lint
+
+      - name: Build the zip
+        run: tools/pack.sh

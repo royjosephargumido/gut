@@ -1,0 +1,31 @@
+{
+  "name": "gut",
+  "version": "1.0.0",
+  "private": true,
+  "description": "gut (Gnome Ubuntu Terminal): a drop-down terminal with tabs, rows and columns, clickable links, and one-click commands",
+  "license": "GPL-3.0-or-later",
+  "author": {
+    "name": "Roy Joseph Argumido",
+    "email": "royjosephargumido@gmail.com"
+  },
+  "type": "module",
+  "packageManager": "bun@1.4.4",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test \"tests/unit/**/*.test.js\"",
+    "check": "bash tools/check.sh",
+    "lint": "biome check",
+    "format": "biome check --write",
+    "smoke": "bash tests/smoke/run.sh",
+    "prepush": "bun run test && bun run check && bun run lint && bun run smoke",
+    "install:extension": "tools/install.sh",
+    "update": "gdbus call --session --dest io.github.royjosephargumido.Gut --object-path /io/github/royjosephargumido/Gut --method io.github.royjosephargumido.Gut.Quit",
+    "prepare": "git config core.hooksPath .githooks"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.8",
+    "gifenc": "1.0.3"
+  }
+}

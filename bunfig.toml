@@ -1,0 +1,11 @@
+# Bun reads this file for every `bun install`, `bun add`, and `bun run` in this repository.
+
+# Keeps anonymous usage reports and crash uploads from leaving developer machines and CI runners.
+telemetry = false
+
+[install]
+# Denies any version published less than seven days (604800 seconds) ago when Bun resolves a new or updated
+# dependency, so a hijacked release has time to be caught and unpublished before it reaches the lockfile.
+# This matches the seven-day cooldown in .github/dependabot.yml. Versions already pinned in `bun.lock` are not
+# rechecked, so review lockfile changes as well.
+minimumReleaseAge = 604800
