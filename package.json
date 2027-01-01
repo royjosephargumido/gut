@@ -25,7 +25,7 @@
     "prepare": "git config core.hooksPath .githooks"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.8",
+    "@biomejs/biome": "^2.6.12",
     "gifenc": "1.0.3"
   }
 }
